@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Smart Chatbot</title>
+
+  <style>
+    body{
+      font-family: Arial;
+      background:#0f172a;
+      height:100vh;
+      display:flex;
+      justify-content:center;
+      align-items:center;
+      margin:0;
+      background-image: url("https://i.pinimg.com/736x/45/0e/fa/450efaa8fa2674bae9ac0dc2a6636e21.jpg");
+    }
+    .box{
+      width:400px;
+      background:rgba(81, 147, 255, 0.39);
+      border-radius:10px;
+      padding:15px;
+    }
+    #chat{
+      height:350px;
+      overflow-y:auto;
+      display:flex;
+      flex-direction:column;
+      gap:10px;
+      color:white;
+    }
+    .msg{
+      padding:10px;
+      max-width:70%;
+      border-radius:8px;
+      font-size:14px;
+    }
+    .user{
+      align-self:flex-end;
+      background:#2563eb;
+    }
+    .bot{
+      align-self:flex-start;
+      background:#334155;
+    }
+    .input-area{
+      margin-top:10px;
+      display:flex;
+    }
+    input{
+      flex:1;
+      padding:10px;
+      background:#0f172a;
+      border:none;
+      color:white;
+      outline:none;
+    }
+    button{
+      background:#22d3ee;
+      border:none;
+      padding:10px 20px;
+      font-weight:bold;
+      cursor:pointer;
+    }
+  </style>
+</head>
+<body>
+
+<div class="box">
+  <div id="chat"></div>
+
+  <div class="input-area">
+    <input id="msg" placeholder="Type message...">
+    <button onclick="send()">Send</button>
+  </div>
+</div>
+
+<script>
+
+function addMsg(text, sender){
+  let box = document.getElementById("chat");
+  let div = document.createElement("div");
+  div.className = "msg " + sender;
+  div.innerText = text;
+  box.appendChild(div);
+  box.scrollTop = box.scrollHeight;
+}
+
+// ===== SMART MATCH FUNCTION =====
+function match(input, wordsList){
+  input = input.toLowerCase();
+
+  return wordsList.some(word => {
+    let regex = new RegExp(word, "i");  // smart matching
+    return regex.test(input);
+  });
+}
+
+function botReply(msg){
+
+  // Greet variations
+  if(match(msg, ["hi", "helo", "hello", "hey", "salam", "hy", "hlo", "heloo", "hii", "helloo"])){
+    return "Hi! How can I help you?";
+  }
+
+  // How are you (all spellings)
+  if(match(msg, [
+    "how are you",
+    "how r u",
+    "how ru",
+    "how are u",
+    "haw are you",
+    "how ar yu",
+    "how are",
+    "how r",
+    "h r u"
+  ])){
+    return "I'm good! What about you?";
+  }
+
+  // Time
+  if(match(msg, ["time", "tym", "what time"])){
+    return "Time now: " + new Date().toLocaleTimeString();
+  }
+
+  // Joke
+  if(match(msg, ["joke", "jk", "funny"])){
+    return "😂 Programmer: I have a problem. \nAI: I can't help you, I'm just code!";
+  }
+
+  return "Sorry, I didn’t understand. Try: hello, how are you, joke, time.";
+}
+
+function send(){
+  let msg = document.getElementById("msg").value;
+  if(msg.trim() === "") return;
+
+  addMsg(msg, "user");
+  document.getElementById("msg").value = "";
+
+  setTimeout(()=>{
+    addMsg(botReply(msg), "bot");
+  }, 500);
+}
+
+</script>
+
+</body>
+</html>
